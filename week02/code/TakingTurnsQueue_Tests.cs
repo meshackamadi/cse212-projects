@@ -11,7 +11,7 @@ public class TakingTurnsQueueTests
     // Scenario: Create a queue with the following people and turns: Bob (2), Tim (5), Sue (3) and
     // run until the queue is empty
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, Sue, Tim, Tim
-    // Defect(s) Found: 
+    /* Defect(s) Found: The queue was using LIFO (Stack) behavior instead of FIFO (Queue) behavior. The implementation likely does not correctly decrement turns when a person is dequeued. When a person with finite turns is removed from the queue, their turn count should decrease by 1, and  /they should only be re-enqueued if they still have turns remaining (turns > 0 after decrementing). The test fails because people are either not being re-enqueued correctly or their turn counts are not being managed properly. */
     public void TestTakingTurnsQueue_FiniteRepetition()
     {
         var bob = new Person("Bob", 2);
@@ -43,7 +43,7 @@ public class TakingTurnsQueueTests
     // Scenario: Create a queue with the following people and turns: Bob (2), Tim (5), Sue (3)
     // After running 5 times, add George with 3 turns.  Run until the queue is empty.
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, George, Sue, Tim, George, Tim, George
-    // Defect(s) Found: 
+    /* Defect(s) Found: The implementation likely does not correctly handle the addition of a new player mid-execution. The test fails because the new player is not being added to the queue correctly or their turn count is not being managed properly. */
     public void TestTakingTurnsQueue_AddPlayerMidway()
     {
         var bob = new Person("Bob", 2);
@@ -85,7 +85,7 @@ public class TakingTurnsQueueTests
     // Scenario: Create a queue with the following people and turns: Bob (2), Tim (Forever), Sue (3)
     // Run 10 times.
     // Expected Result: Bob, Tim, Sue, Bob, Tim, Sue, Tim, Sue, Tim, Tim
-    // Defect(s) Found: 
+    /* Defect(s) Found: The implementation likely does not correctly handle infinite turns (0 or less). When a person has 0 or negative turns, they should never be removed from the queue and should always be re-enqueued immediately. The test also verifies that the turns parameter for infinite people is not modified to a large number. The test fails because either people with 0 turns are being removed from the queue or their turn counts are not being managed properly. */
     public void TestTakingTurnsQueue_ForeverZero()
     {
         var timTurns = 0;
@@ -116,7 +116,7 @@ public class TakingTurnsQueueTests
     // Scenario: Create a queue with the following people and turns: Tim (Forever), Sue (3)
     // Run 10 times.
     // Expected Result: Tim, Sue, Tim, Sue, Tim, Sue, Tim, Tim, Tim, Tim
-    // Defect(s) Found: 
+    /* Defect(s) Found: The implementation likely does not correctly handle negative turns. When a person has negative turns, they should be treated as having infinite turns and should always be re-enqueued immediately. */
     public void TestTakingTurnsQueue_ForeverNegative()
     {
         var timTurns = -3;
@@ -143,7 +143,7 @@ public class TakingTurnsQueueTests
     [TestMethod]
     // Scenario: Try to get the next person from an empty queue
     // Expected Result: Exception should be thrown with appropriate error message.
-    // Defect(s) Found: 
+    /* Defect(s) Found: The implementation likely does not properly check if the queue is empty before attempting to dequeue a person. The test fails because either No exception is thrown when GetNextPerson() is called on an empty queue or the wrong exception type is thrown or the exception message does not match the expected message ("No one in the queue"). */
     public void TestTakingTurnsQueue_Empty()
     {
         var players = new TakingTurnsQueue();
