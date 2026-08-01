@@ -21,8 +21,41 @@ public static class SetsAndMaps
     /// <param name="words">An array of 2-character words (lowercase, no duplicates)</param>
     public static string[] FindPairs(string[] words)
     {
-        // TODO Problem 1 - ADD YOUR CODE HERE
-        return [];
+         // Create a hash set for O(1) lookups
+        var wordSet = new HashSet<string>(words);
+        var result = new List<string>();
+        
+        // Track which words we've already matched to avoid duplicates
+        var matched = new HashSet<string>();
+        
+        foreach (var word in words)
+        {
+            // Skip if already matched
+            if (matched.Contains(word))
+                continue;
+                
+            // Reverse the word (e.g., "am" -> "ma")
+            char[] charArray = word.ToCharArray();
+            Array.Reverse(charArray);
+            string reversed = new string(charArray);
+            
+            // Check if the reversed word exists in the set
+            // AND it's not the same word (avoid matching "aa" with itself)
+            if (wordSet.Contains(reversed) && word != reversed)
+            {
+                // Add the pair in alphabetical order for consistency
+                if (string.Compare(word, reversed) < 0)
+                    result.Add($"{word} & {reversed}");
+                else
+                    result.Add($"{reversed} & {word}");
+                
+                // Mark both words as matched
+                matched.Add(word);
+                matched.Add(reversed);
+            }
+        }
+        
+        return result.ToArray();
     }
 
     /// <summary>
@@ -34,7 +67,7 @@ public static class SetsAndMaps
     /// the 4th column of the file.  There is no header row in the
     /// file.
     /// </summary>
-    /// <param name="filename">The name of the file to read</param>
+    /// <param name="census.txt">The name of the file to read</param>
     /// <returns>fixed array of divisors</returns>
     public static Dictionary<string, int> SummarizeDegrees(string filename)
     {
@@ -42,7 +75,21 @@ public static class SetsAndMaps
         foreach (var line in File.ReadLines(filename))
         {
             var fields = line.Split(",");
-            // TODO Problem 2 - ADD YOUR CODE HERE
+        
+            // Column 4 (index 3) contains the degree
+            if (fields.Length > 3)
+            {
+                string degree = fields[3].Trim();
+                
+                // Skip empty degrees if any
+                if (!string.IsNullOrEmpty(degree))
+                {
+                    if (degrees.ContainsKey(degree))
+                        degrees[degree]++;
+                    else
+                        degrees[degree] = 1;
+                }
+            }
         }
 
         return degrees;
@@ -66,8 +113,40 @@ public static class SetsAndMaps
     /// </summary>
     public static bool IsAnagram(string word1, string word2)
     {
-        // TODO Problem 3 - ADD YOUR CODE HERE
-        return false;
+        // Remove spaces and convert to lowercase
+        string cleanWord1 = word1.Replace(" ", "").ToLower();
+        string cleanWord2 = word2.Replace(" ", "").ToLower();
+        
+        // If lengths differ, they can't be anagrams
+        if (cleanWord1.Length != cleanWord2.Length)
+            return false;
+        
+        // Count character frequencies using a dictionary
+        var charCount = new Dictionary<char, int>();
+        
+        // Count characters in first word
+        foreach (char c in cleanWord1)
+        {
+            if (charCount.ContainsKey(c))
+                charCount[c]++;
+            else
+                charCount[c] = 1;
+        }
+        
+        // Subtract counts using second word
+        foreach (char c in cleanWord2)
+        {
+            if (!charCount.ContainsKey(c))
+                return false; // Character not found in first word
+                
+            charCount[c]--;
+            
+            // If count goes negative, second word has more of this character
+            if (charCount[c] < 0)
+                return false;
+        }
+
+        return true;
     }
 
     /// <summary>
@@ -101,6 +180,26 @@ public static class SetsAndMaps
         // on those classes so that the call to Deserialize above works properly.
         // 2. Add code below to create a string out each place a earthquake has happened today and its magitude.
         // 3. Return an array of these string descriptions.
-        return [];
+        var results = new List<string>();
+        
+        if (featureCollection?.Features != null)
+        {
+            foreach (var feature in featureCollection.Features)
+            {
+                if (feature?.Properties != null)
+                {
+                    string place = feature.Properties.Place ?? "Unknown location";
+                    double? mag = feature.Properties.Mag;
+                    
+                    // Format: "Place - Mag X.XX"
+                    string formatted = $"{place} - Mag {mag?.ToString("0.##") ?? "N/A"}";
+                    results.Add(formatted);
+                }
+            }
+        }
+        
+        return results.ToArray();
+
     }
 }
+
